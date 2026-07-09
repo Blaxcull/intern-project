@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Email Assistant</title>
+    
+    <!-- Tailwind CSS production version -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#7c3aed',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📧</text></svg>">
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="text-3xl">📧</div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-primary">AI Email Assistant</h1>
+                        <p class="text-gray-600">Smart email analysis, rewriting, and automation</p>
+                    </div>
+                </div>
+                <div class="flex space-x-4">
+                    <button id="export-all-btn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition hidden">
+                        <i class="fas fa-download mr-2"></i>Export All
+                    </button>
+                    <button id="clear-all-btn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                        <i class="fas fa-trash-alt mr-2"></i>Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Email Input Section -->
+        <section class="mb-12">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-envelope mr-2 text-primary"></i>Email Input
+                    </h2>
+                    <div class="flex space-x-2">
+                        <button id="paste-btn" class="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-purple-700 transition">
+                            <i class="fas fa-paste mr-2"></i>Paste
+                        </button>
+                        <button id="sample-btn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                            <i class="fas fa-magic mr-2"></i>Load Sample
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <textarea 
+                        id="email-input" 
+                        rows="10" 
+                        class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
+                        placeholder="Paste your email here for AI analysis..."
+                    ></textarea>
+                    
+                    <div class="flex justify-between items-center mt-2">
+                        <div id="char-count" class="text-sm text-gray-500">0 characters</div>
+                        <div class="text-sm text-gray-500">Maximum: 10,000 characters</div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center">
+                    <button id="analyze-btn" class="px-8 py-4 bg-primary text-white text-xl font-bold rounded-xl hover:bg-blue-700 transition flex items-center shadow-lg hover:shadow-xl">
+                        <i class="fas fa-robot mr-3"></i>
+                        Analyze Email with AI
+                    </button>
+                </div>
+                
+                <!-- Loading Spinner -->
+                <div id="loading-spinner" class="hidden mt-6 text-center">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                    <p class="mt-2 text-gray-600">AI is analyzing your email...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Grid -->
+        <section id="results-section" class="hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-chart-bar mr-2 text-primary"></i>AI Analysis Results
+            </h2>
+            
+            <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards will be dynamically generated by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h3 class="text-xl font-bold mb-2">AI Email Assistant</h3>
+                    <p class="text-gray-400">Powered by OpenAI • Built with ❤️</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition">Privacy</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition">Terms</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition">GitHub</a>
+                </div>
+            </div>
+            <div class="text-center text-gray-500 text-sm mt-6">
+                <p>Note: This tool analyzes emails using AI. Keep sensitive information private.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-xl hidden transform transition-transform duration-300 translate-y-4">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-3 text-success"></i>
+            <span id="toast-message">Operation completed</span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
